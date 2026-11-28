@@ -2,7 +2,7 @@
 *Visual Logic & Zero-Opening-Theory Interactive Editions*  
 <sub>*Conceived by Angela N. Moore • Co-Engineered with Google Gemini*</sub>
 
-**[✦ LAUNCH CHESS TRAINER](https://github.io)** │ **[✦ STUDIO PORTAL](https://bio.site/mooresignal)** │ **[✦ PRINT CATALOG](https://www.amazon.com/stores/author/B0GHSYZ1FL/allbooks)**  
+**[✦ LAUNCH CHESS TRAINER](https://cyber-chic.github.io/autopilot-chess/)** │ **[✦ STUDIO PORTAL](https://bio.site/mooresignal)** │ **[✦ PRINT CATALOG](https://www.amazon.com/stores/author/B0GHSYZ1FL/allbooks)**  
 <sub>*Companion Pocket Paperback Edition — Coming Soon to the Print Catalog*</sub>
 
 ---
