@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<!-- 
+  ♟️ THE MOORE SIGNAL ARCHIVE™ // INTERACTIVE CHESS GPS & POCKET TRAINER
+  🛰️ WINNING CHESS ON AUTOPILOT™ // THE 6-STEP LAZY PAWN WALL
+  
+  STUDIO ARCHITECTURE & PEDAGOGICAL METHODOLOGY:
+  Conceived by Angela N. Moore, this interactive trainer pairs with the 
+  pocket edition of "Winning Chess on Autopilot" to remove opening 
+  memorization and cognitive overload. Built around a repeatable 6-step 
+  pawn-wall shell, live gold-square GPS highlighting, and printable 
+  tabletop reference cards.
+  
+  PROPERTY OF: THE MOORE SIGNAL ARCHIVE LLC // © 2026 ALL RIGHTS RESERVED
+  Conceived by Angela N. Moore • Co-Engineered with Google Gemini
+  Glastonbury, CT • https://cyber-chic.github.io/themoorearchive/hub
+-->
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<title>Winning Chess on Autopilot: The 6-Step Lazy Pawn Wall</title>
+<style>
+  :root{--bg:#f4f1ea;--paper:#fcfbf8;--ink:#18181b;--muted:#52525b;--border:#d4d0c5;--accent:#1e3a8a;--accent-soft:#dbeafe;--gold:#d97706;--gold-soft:#fef3c7;--sq-light:#efeadd;--sq-dark:#94a3b8;--sq-select:#fde047;--sq-legal:rgba(30,58,138,0.28);--sq-guide:rgba(217,119,6,0.42)}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);margin:0;padding:20px 14px 48px;line-height:1.5}
+  .container{max-width:1040px;margin:0 auto}
+  header.studio-banner{background:var(--ink);color:#fafaf9;padding:18px 22px;border-radius:12px;margin-bottom:18px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;border:1px solid #27272a}
+  header.studio-banner h1{margin:0 0 4px 0;font-size:clamp(1.2rem,2.8vw,1.5rem);letter-spacing:-0.3px}
+  header.studio-banner p{margin:0;color:#a1a1aa;font-size:0.88rem}
+  .badge-pill{background:#27272a;color:#fde68a;border:1px solid #3f3f46;padding:6px 12px;border-radius:999px;font-size:0.74rem;font-weight:600;letter-spacing:0.4px;white-space:nowrap}
+  .arena{display:grid;grid-template-columns:minmax(320px,490px) 1fr;gap:22px;align-items:start;margin-bottom:32px;background:var(--bg)}
+  @media(max-width:900px){.arena{grid-template-columns:minmax(0,560px);justify-content:center}}
+  .board-frame{background:var(--paper);border:2px solid var(--ink);border-radius:12px;padding:12px;box-shadow:0 8px 24px rgba(0,0,0,0.06);width:100%}
+  @media(max-width:480px){.board-frame{padding:8px;border-radius:10px}}
+  .board-grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));width:100%;aspect-ratio:1/1;border:2px solid var(--ink);border-radius:4px;overflow:hidden;user-select:none;touch-action:manipulation}
+  .square{position:relative;width:100%;height:100%;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:clamp(1.55rem,6.5vw,2.55rem);cursor:pointer;transition:background 0.12s ease;touch-action:manipulation}
+  @media(min-width:901px){.square{font-size:clamp(1.8rem,3.4vw,2.55rem)}}
+  .square.light{background:var(--sq-light)}.square.dark{background:var(--sq-dark)}.square.selected{background:var(--sq-select)!important}
+  .square.last-move{box-shadow:inset 0 0 0 3px rgba(30,58,138,0.45)}
+  .square.guide-target{box-shadow:inset 0 0 0 4px var(--gold);background-image:radial-gradient(circle,var(--sq-guide) 35%,transparent 70%)}
+  .square.legal::after{content:"";width:28%;height:28%;background:var(--sq-legal);border-radius:50%;position:absolute;pointer-events:none}
+  .square.legal.has-piece::after{width:82%;height:82%;background:transparent;border:4px solid rgba(220,38,38,0.55);border-radius:50%}
+  .coord-rank{position:absolute;top:2px;left:4px;font-size:0.6rem;font-weight:700;opacity:0.65;pointer-events:none;line-height:1}
+  .coord-file{position:absolute;bottom:2px;right:4px;font-size:0.6rem;font-weight:700;opacity:0.65;pointer-events:none;line-height:1}
+  .piece-white{color:#fff;text-shadow:0 1px 2px #000,0 0 2px #000,1px 1px 0 #18181b,-1px -1px 0 #18181b;line-height:1;pointer-events:none}
+  .piece-black{color:#18181b;text-shadow:0 1px 0 rgba(255,255,255,0.4);line-height:1;pointer-events:none}
+  .panel{background:var(--paper);border:1px solid var(--border);border-radius:12px;padding:16px;box-shadow:0 4px 12px rgba(0,0,0,0.04)}
+  .status-banner{background:var(--accent-soft);border-left:4px solid var(--accent);padding:11px 14px;border-radius:6px;margin-bottom:14px}
+  .status-banner strong{display:block;font-size:0.95rem;color:var(--accent)}.status-banner span{font-size:0.84rem;color:var(--ink)}
+  .controls-row{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:16px}
+  button{background:var(--ink);color:#fff;border:none;padding:9px 12px;border-radius:6px;font-size:0.8rem;font-weight:600;cursor:pointer;transition:opacity 0.15s;touch-action:manipulation}
+  button:hover:not(:disabled){opacity:0.88}button:disabled{opacity:0.4;cursor:not-allowed}
+  button.secondary{background:#e4e4e7;color:var(--ink)}button.active-toggle{background:var(--gold);color:#fff}button.sandbox-active{background:#7c3aed;color:#fff}
+  @media(max-width:480px){.controls-row button{flex:1 1 calc(50% - 7px);text-align:center}}
+  .checklist-card{border:1px solid var(--border);border-radius:8px;padding:12px 14px;background:#faf9f5;margin-bottom:14px}
+  .checklist-card h3{margin:0 0 8px 0;font-size:0.9rem;display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .step-list{list-style:none;padding:0;margin:0;font-size:0.79rem}
+  .step-list li{padding:5px 8px;border-radius:5px;margin-bottom:3px;display:flex;align-items:center;gap:8px;color:var(--muted)}
+  .step-list li.done{background:#dcfce7;color:#166534;font-weight:600;text-decoration:line-through}
+  .step-list li.current{background:var(--gold-soft);color:#92400e;font-weight:700;border:1px solid #fcd34d}
+  .step-list li.skipped{opacity:0.55;text-decoration:line-through;font-style:italic}
+  .telemetry{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+  .stat-box{background:#f4f4f5;border:1px solid var(--border);border-radius:6px;padding:8px 6px}
+  .stat-box .num{font-size:1.02rem;font-weight:800;color:var(--ink)}.stat-box .lbl{font-size:0.66rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.4px}
+  .print-divider{border-top:2px dashed var(--border);margin:28px 0 18px;padding-top:12px;color:var(--muted);font-size:0.85rem;text-align:center}
+  .deck-sheets{display:flex;flex-direction:column;align-items:center;gap:20px}
+  .sheet{width:100%;max-width:7.5in;background:#fff;border:2px solid #111827;border-radius:10px;padding:16px 20px;box-shadow:0 4px 12px rgba(0,0,0,0.06)}
+  @media(max-width:480px){.sheet{padding:12px 14px}}
+  .sheet-header{background:#111827;color:#fff;padding:10px 14px;border-radius:6px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+  .sheet-header h2{margin:0;font-size:1.02rem}.sheet-header span{font-size:0.7rem;background:#2563eb;padding:3px 8px;border-radius:999px;font-weight:600}
+  .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+  @media(max-width:740px){.grid-3{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:540px){.grid-3,.grid-2{grid-template-columns:1fr!important}}
+  .step-box,.rule-box{border:1px solid #d1d5db;border-radius:6px;padding:9px 11px;background:#f9fafb}
+  .step-box h4{margin:0 0 4px 0;font-size:0.8rem;color:#1d4ed8}.step-box p{margin:4px 0 0 0;font-size:0.72rem;line-height:1.3;color:#374151}
+  pre.mini-board{background:#1e293b;color:#f8fafc;font-family:"Courier New",Courier,monospace;font-size:0.65rem;line-height:1.15;padding:6px 8px;border-radius:4px;margin:4px 0;overflow-x:auto}
+  .rule-box h4{margin:0 0 6px 0;font-size:0.85rem;color:#111827;border-bottom:1px solid #e5e7eb;padding-bottom:4px}
+  .rule-box ul{margin:0;padding-left:15px;font-size:0.73rem;line-height:1.38}.rule-box li{margin-bottom:5px}
+  .footer-bar{font-size:0.7rem;color:#4b5563;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;border-top:1px solid #e5e7eb;padding-top:6px;margin-top:10px}
+  .studio-plaque{margin-top:24px;background:var(--paper);border:1px solid var(--border);border-radius:10px;padding:14px 18px;font-size:0.8rem;color:var(--muted);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+  @media print{body{background:#fff;padding:0}.no-print{display:none!important}.sheet{box-shadow:none;border:2px solid #000;page-break-inside:avoid;margin-bottom:0.25in}.grid-3{grid-template-columns:repeat(3,1fr)!important}.grid-2{grid-template-columns:1fr 1fr!important}}
+</style>
+</head>
+<body>
+<div class="container">
+  <header class="studio-banner no-print">
+    <div>
+      <h1>WINNING CHESS ON AUTOPILOT</h1>
+      <p>The 6-Step Lazy Pawn Wall &mdash; built for soothing flow state &amp; zero memorization.</p>
+    </div>
+    <div class="badge-pill">THE MOORE SIGNAL ARCHIVE LLC &bull; ZERO TIMERS</div>
+  </header>
+
+  <section class="arena no-print" id="arenaSection">
+    <div class="board-frame"><div id="chessboard" class="board-grid"></div></div>
+    <div class="panel">
+      <div class="status-banner" id="statusBanner">
+        <strong id="statusTitle">White's Turn &mdash; Build Your Pawn Wall</strong>
+        <span id="statusSub">Tap any White piece to see legal moves. Gold squares guide your 6-step Lazy Pawn Wall.</span>
+      </div>
+      <div class="controls-row">
+        <button id="modeBtn" onclick="cycleMode()">Mode: vs. Coffee Shop AI</button>
+        <button id="guideBtn" class="active-toggle" onclick="toggleGuide()">Wall Guide: ON</button>
+        <button id="undoBtn" class="secondary" onclick="undoMove()">Undo</button>
+        <button id="redoBtn" class="secondary" onclick="redoMove()">Redo</button>
+        <button class="secondary" onclick="resetGame()">New Game</button>
+        <button class="secondary" onclick="window.print()">Print Card</button>
+      </div>
+      <div class="checklist-card">
+        <h3><span>The 6-Step Lazy Pawn Wall</span><span id="fortressBadge" style="font-size:0.75rem;color:#d97706;">0 / 10 Targets</span></h3>
+        <ul class="step-list" id="fortressChecklist">
+          <li id="chk-d4">1a. Center Anchor: Push pawn in front of Queen 2 steps (d2 &rarr; d4)</li>
+          <li id="chk-e3">1b. Right Chain: Push pawn in front of King 1 step (e2 &rarr; e3)</li>
+          <li id="chk-c3">1c. Left Chain (Double-Lock): Push pawn left of Queen 1 step (c2 &rarr; c3)</li>
+          <li id="chk-f4">1d. Seal the Zigzag: Push pawn right of King 2 steps (f2 &rarr; f4)</li>
+          <li id="chk-f3">2. Right Knight Shield: Hop RIGHT Knight behind wall (g1 &rarr; f3)</li>
+          <li id="chk-e2">3. Right Bishop Armor: Step RIGHT Bishop in front of King (f1 &rarr; e2; never d3!)</li>
+          <li id="chk-castle">4. Bunker Your King: Castle right&mdash;slide King 2 steps (e1 &rarr; g1; Rook &rarr; f1)</li>
+          <li id="chk-d2">5a. Left Knight Tuck: Hop LEFT Knight behind Queen's pawn (b1 &rarr; d2)</li>
+          <li id="chk-b3">5b. Open Side Door: Push 2nd pawn from left 1 step (b2 &rarr; b3)</li>
+          <li id="chk-b2">6. Left Bishop Sniper: Slide LEFT Bishop into corner pocket (c1 &rarr; b2)</li>
+        </ul>
+      </div>
+      <div class="telemetry">
+        <div class="stat-box"><div class="num" id="stat50">0 / 50</div><div class="lbl">50-Move Draw Rule</div></div>
+        <div class="stat-box"><div class="num" id="statQueens">1</div><div class="lbl">Your Queens</div></div>
+        <div class="stat-box"><div class="num" id="statMoves">1</div><div class="lbl">Turn Number</div></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="print-divider no-print">
+    <span><strong>PRINTABLE POCKET DESK CARD</strong> &mdash; Tap "Print Card" above to save as a 2-sided laminated reference sheet.</span>
+  </div>
+
+  <section class="deck-sheets">
+    <div class="sheet">
+      <div class="sheet-header">
+        <h2>WINNING CHESS ON AUTOPILOT &mdash; WALL-FIRST SETUP</h2>
+        <span>SIDE A: THE 6-STEP LAZY PAWN WALL</span>
+      </div>
+      <div class="grid-3">
+        <div class="step-box">
+          <h4>1. 4-Pawn Zigzag Wall</h4>
+          <pre class="mini-board">8 r n b q k b n r
+7 p p p p p p p p
+6 . . . . . . . .
+5 . . . . . . . .
+4 . . . <span style="color:#fde047;font-weight:bold">P</span> . <span style="color:#fde047;font-weight:bold">P</span> . .
+3 . . <span style="color:#fde047;font-weight:bold">P</span> . <span style="color:#fde047;font-weight:bold">P</span> . . .
+2 P P . . . . P P
+1 R N B Q K B N R
+  a b c d e f g h</pre>
+          <p>Push Queen's pawn 2 (<strong>d2&rarr;d4</strong>), King's pawn 1 (<strong>e2&rarr;e3</strong>), left-center 1 (<strong>c2&rarr;c3</strong>), right-center 2 (<strong>f2&rarr;f4</strong>).</p>
+        </div>
+        <div class="step-box">
+          <h4>2. Right Knight Shield</h4>
+          <pre class="mini-board">8 r n b q k b n r
+7 p p p p p p p p
+6 . . . . . . . .
+5 . . . . . . . .
+4 . . . P . P . .
+3 . . P . P <span style="color:#fde047;font-weight:bold">N</span> . .
+2 P P . . . . P P
+1 R N B Q K B . R
+  a b c d e f g h</pre>
+          <p>Hop <strong>RIGHT Knight (g1&rarr;f3)</strong> behind your wall to guard key center and right-side squares.</p>
+        </div>
+        <div class="step-box">
+          <h4>3. Right Bishop Armor</h4>
+          <pre class="mini-board">8 r n b q k b n r
+7 p p p p p p p p
+6 . . . . . . . .
+5 . . . . . . . .
+4 . . . P . P . .
+3 . . P . P N . .
+2 P P . . <span style="color:#fde047;font-weight:bold">B</span> . P P
+1 R N B Q K . . R
+  a b c d e f g h</pre>
+          <p>Step <strong>RIGHT Bishop (f1&rarr;e2)</strong>&mdash;never d3!&mdash;as quiet armor in front of your King.</p>
+        </div>
+        <div class="step-box">
+          <h4>4. Bunker Your King</h4>
+          <pre class="mini-board">8 r n b q k b n r
+7 p p p p p p p p
+6 . . . . . . . .
+5 . . . . . . . .
+4 . . . P . P . .
+3 . . P . P N . .
+2 P P . . B . P P
+1 R N B Q . <span style="color:#fde047;font-weight:bold">R K</span> .
+  a b c d e f g h</pre>
+          <p>Castle right: slide <strong>King 2 right (e1&rarr;g1)</strong> and hop <strong>RIGHT Rook (h1&rarr;f1)</strong> into safety.</p>
+        </div>
+        <div class="step-box">
+          <h4>5. Left Knight &amp; Side Door</h4>
+          <pre class="mini-board">8 r n b q k b n r
+7 p p p p p p p p
+6 . . . . . . . .
+5 . . . . . . . .
+4 . . . P . P . .
+3 . <span style="color:#fde047;font-weight:bold">P</span> P . P N . .
+2 P . . <span style="color:#fde047;font-weight:bold">N</span> B . P P
+1 R . B Q . R K .
+  a b c d e f g h</pre>
+          <p>Tuck <strong>LEFT Knight (b1&rarr;d2)</strong> behind Queen's pawn, then push <strong>b2&rarr;b3</strong> for the side door.</p>
+        </div>
+        <div class="step-box">
+          <h4>6. Left Bishop Sniper</h4>
+          <pre class="mini-board">8 r n b q k b n r
+7 p p p p p p p p
+6 . . . . . . . .
+5 . . . . . . . .
+4 . . . P . P . .
+3 . P P . P N . .
+2 P <span style="color:#fde047;font-weight:bold">B</span> . N B . P P
+1 R . . Q . R K .
+  a b c d e f g h</pre>
+          <p>Slide <strong>LEFT Bishop (c1&rarr;b2)</strong> into pocket. Shell complete&mdash;zero babysitting!</p>
+        </div>
+      </div>
+      <div class="footer-bar">
+        <span><strong>Legend:</strong> UPPERCASE = White | lowercase = Black | . = Empty</span>
+        <span><strong>Playing Black?</strong> Mirror the exact same setup on your side (Queen starts on <strong>d</strong>, King starts on <strong>e</strong>).</span>
+      </div>
+    </div>
+
+    <div class="sheet">
+      <div class="sheet-header">
+        <h2>WINNING CHESS ON AUTOPILOT &mdash; PLAYBOOK &amp; LOOPHOLES</h2>
+        <span>SIDE B: LOW-MAINTENANCE DEFENSE</span>
+      </div>
+      <div class="grid-2">
+        <div class="rule-box">
+          <h4>Phase 1 &amp; 2: Concrete Pawn-Wall Rules</h4>
+          <ul>
+            <li><strong>3-Second Radar (Every Turn):</strong> Check <em>Red Light</em> (am I attacked?), <em>Backup Check</em> (is it guarded?), and <em>Free Lunch</em> (did they leave an unguarded piece?).</li>
+            <li><strong>Wall First, Always:</strong> Build all 4 zigzag pawns (<strong>d4&ndash;e3&ndash;c3&ndash;f4</strong>) first so your center is locked from both sides.</li>
+            <li><strong>Early Attack Rule:</strong> If put in check or aimed at while building your wall, pause for 1 move to step safe, block, or guard&mdash;then finish your checklist.</li>
+            <li><strong>Unbacked Pawn Clash Rule:</strong> If an enemy pawn attacks one of your wall pawns <em>before</em> a backup pawn is behind it (like 1. d4 e5), capture immediately to win a free pawn and keep your King's lane sealed. Once a backup pawn is behind it, ignore them!</li>
+            <li><strong>Zero Voluntary Wall Captures &amp; "Break-Glass":</strong> Keep your <strong>c3&ndash;d4&ndash;e3&ndash;f4</strong> wall glued together&mdash;only break it (capturing inward when possible) if forced to prevent checkmate or losing a major piece.</li>
+            <li><strong>Trade Evenly &amp; Pry-Bar:</strong> Swap equal values behind your wall. Only after all 6 steps are done: (1) push <strong>c3 to c4</strong>; (2) slide Rooks onto open columns; (3) march your King toward the center once Queens are off.</li>
+          </ul>
+        </div>
+        <div class="rule-box">
+          <h4>Phase 3: Endgame &amp; Rulebook Loopholes</h4>
+          <ul>
+            <li><strong>Bare-Knuckle Endgame:</strong> Once big pieces are traded, group remaining pawns on the weakest side and walk one to a new Queen (always put the enemy King in check or leave <strong>1 safe square</strong> to avoid accidental stalemate).</li>
+            <li><strong>Threefold Repetition:</strong> If stuck with no safe progress, shuffle a defended Bishop or Knight back and forth&mdash;3 identical positions = a legal tie.</li>
+            <li><strong>50-Move &amp; Dead Position Ties:</strong> 50 full turns with zero captures or pawn pushes, or clearing down to lone Kings (or King + single minor piece), forces an automatic draw.</li>
+            <li><strong>Emergency Stalemate Trap:</strong> When losing badly on material, tuck your own King into a corner with zero legal moves (not in check) to steal a tie.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bar">
+        <span>Keep this card next to your board. Let your pawn wall do the blocking, trade evenly, and stay in flow.</span>
+        <span>&copy; 2026 The Moore Signal Archive LLC &bull; All Rights Reserved</span>
+      </div>
+    </div>
+  </section>
+
+  <footer class="studio-plaque no-print">
+    <div><strong>&copy; 2026 The Moore Signal Archive LLC &bull; All Rights Reserved.</strong> Conceived by Angela N. Moore &bull; Co-Engineered with Google Gemini. Companion trainer to <em>Winning Chess on Autopilot</em> &mdash; The 6-Step Lazy Pawn Wall (Pocket Paperback Edition — Coming Soon to Amazon)</div>
+  </footer>
+</div>
+
+<script>
+const UNICODE={K:'♔',Q:'♕',R:'♖',B:'♗',N:'♘',P:'♙',k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'};
+const PIECE_VAL={p:10,n:30,b:32,r:50,q:90,k:900};
+let board=[],turn='w',selected=null,legalMoves=[],castling={K:true,Q:true,k:true,q:true},enPassant=null,halfMoveClock=0,fullMove=1,lastMove=null,history=[],redoStack=[],gameMode='ai',showGuide=true,gameOver=false,completedSteps={};
+
+const INITIAL_BOARD=[
+  ['r','n','b','q','k','b','n','r'],
+  ['p','p','p','p','p','p','p','p'],
+  [null,null,null,null,null,null,null,null],
+  [null,null,null,null,null,null,null,null],
+  [null,null,null,null,null,null,null,null],
+  [null,null,null,null,null,null,null,null],
+  ['P','P','P','P','P','P','P','P'],
+  ['R','N','B','Q','K','B','N','R']
+];
+
+const at=(b,r,c)=>b[r][c];
+const setAt=(b,r,c,v)=>{b[r][c]=v;};
+const isWhite=p=>p&&p===p.toUpperCase();
+const isBlack=p=>p&&p===p.toLowerCase();
+const colorOf=p=>!p?null:(isWhite(p)?'w':'b');
+const inBounds=(r,c)=>r>=0&&r<8&&c>=0&&c<8;
+const cloneBoard=b=>b.map(r=>r.slice());
+
+function makeSnapshot(){
+  return{board:cloneBoard(board),turn,castling:{...castling},enPassant:enPassant?{...enPassant}:null,halfMoveClock,fullMove,lastMove:lastMove?{...lastMove}:null,gameOver,completedSteps:{...completedSteps}};
+}
+function restoreSnapshot(s){
+  board=cloneBoard(s.board);turn=s.turn;castling={...s.castling},enPassant=s.enPassant?{...s.enPassant}:null;halfMoveClock=s.halfMoveClock;fullMove=s.fullMove;lastMove=s.lastMove?{...s.lastMove}:null;gameOver=s.gameOver;completedSteps={...(s.completedSteps||{})};selected=null;legalMoves=[];
+}
+
+function resetGame(){
+  board=cloneBoard(INITIAL_BOARD);turn='w';selected=null;legalMoves=[];castling={K:true,Q:true,k:true,q:true};enPassant=null;halfMoveClock=0;fullMove=1;lastMove=null;history=[];redoStack=[];gameOver=false;completedSteps={};updateUI();
+}
+
+function cycleMode(){
+  const modes=['ai','pass','sandbox'];
+  gameMode=modes[(modes.indexOf(gameMode)+1)%modes.length];
+  const btn=document.getElementById('modeBtn');
+  btn.classList.remove('sandbox-active');
+  if(gameMode==='ai'){btn.textContent='Mode: vs. Coffee Shop AI';}
+  else if(gameMode==='pass'){btn.textContent='Mode: Pass & Play';}
+  else{btn.textContent='Mode: Free Sandbox';btn.classList.add('sandbox-active');}
+  selected=null;legalMoves=[];updateUI();
+  if(gameMode==='ai'&&turn==='b'&&!gameOver)setTimeout(makeAIMove,250);
+}
+
+function toggleGuide(){
+  showGuide=!showGuide;
+  const btn=document.getElementById('guideBtn');
+  btn.textContent=showGuide?'Wall Guide: ON':'Wall Guide: OFF';
+  btn.classList.toggle('active-toggle',showGuide);
+  renderBoard(evaluateFortress().nextTarget);
+}
+
+function undoMove(){
+  if(!history.length)return;
+  redoStack.push(makeSnapshot());
+  let snap=history.pop();
+  if(gameMode==='ai'&&snap.turn==='b'&&history.length){
+    redoStack.push(snap);
+    snap=history.pop();
+  }
+  restoreSnapshot(snap);
+  updateUI();
+}
+
+function redoMove(){
+  if(!redoStack.length)return;
+  history.push(makeSnapshot());
+  let snap=redoStack.pop();
+  if(gameMode==='ai'&&snap.turn==='b'&&redoStack.length){
+    history.push(snap);
+    snap=redoStack.pop();
+  }
+  restoreSnapshot(snap);
+  updateUI();
+}
+
+function getPseudoMoves(b,r,c,cr,ep){
+  const p=at(b,r,c);if(!p)return[];
+  const col=colorOf(p),type=p.toLowerCase(),moves=[];
+  const add=(tr,tc,ex={})=>moves.push({fr:r,fc:c,tr,tc,...ex});
+  if(type==='p'){
+    const dir=col==='w'?-1:1,startRow=col==='w'?6:1,promoRow=col==='w'?0:7;
+    if(inBounds(r+dir,c)&&!at(b,r+dir,c)){
+      add(r+dir,c,{promo:r+dir===promoRow});
+      if(r===startRow&&!at(b,r+2*dir,c))add(r+2*dir,c,{doublePawn:true});
+    }
+    for(const dc of[-1,1]){
+      const tr=r+dir,tc=c+dc;if(!inBounds(tr,tc))continue;
+      if(at(b,tr,tc)&&colorOf(at(b,tr,tc))!==col)add(tr,tc,{promo:tr===promoRow});
+      else if(ep&&ep.r===tr&&ep.c===tc)add(tr,tc,{ep:true});
+    }
+  }else if(type==='n'){
+    const nJumps=[{r:-2,c:-1},{r:-2,c:1},{r:-1,c:-2},{r:-1,c:2},{r:1,c:-2},{r:1,c:2},{r:2,c:-1},{r:2,c:1}];
+    for(const j of nJumps){
+      const tr=r+j.r,tc=c+j.c;if(inBounds(tr,tc)&&colorOf(at(b,tr,tc))!==col)add(tr,tc);
+    }
+  }else if(type==='k'){
+    for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){
+      if(!dr&&!dc)continue;const tr=r+dr,tc=c+dc;
+      if(inBounds(tr,tc)&&colorOf(at(b,tr,tc))!==col)add(tr,tc);
+    }
+    if(col==='w'&&r===7&&c===4){
+      if(cr.K&&!at(b,7,5)&&!at(b,7,6)&&at(b,7,7)==='R')add(7,6,{castle:'K'});
+      if(cr.Q&&!at(b,7,3)&&!at(b,7,2)&&!at(b,7,1)&&at(b,7,0)==='R')add(7,2,{castle:'Q'});
+    }else if(col==='b'&&r===0&&c===4){
+      if(cr.k&&!at(b,0,5)&&!at(b,0,6)&&at(b,0,7)==='r')add(0,6,{castle:'k'});
+      if(cr.q&&!at(b,0,3)&&!at(b,0,2)&&!at(b,0,1)&&at(b,0,0)==='r')add(0,2,{castle:'q'});
+    }
+  }else{
+    const dirs=[];
+    if(type==='r'||type==='q')dirs.push({r:-1,c:0},{r:1,c:0},{r:0,c:-1},{r:0,c:1});
+    if(type==='b'||type==='q')dirs.push({r:-1,c:-1},{r:-1,c:1},{r:1,c:-1},{r:1,c:1});
+    for(const d of dirs){
+      let tr=r+d.r,tc=c+d.c;
+      while(inBounds(tr,tc)){
+        if(!at(b,tr,tc))add(tr,tc);
+        else{if(colorOf(at(b,tr,tc))!==col)add(tr,tc);break;}
+        tr+=d.r;tc+=d.c;
+      }
+    }
+  }
+  return moves;
+}
+
+function isSquareAttacked(b,targetR,targetC,byColor){
+  for(let r=0;r<8;r++)for(let c=0;c<8;c++){
+    const p=at(b,r,c);if(!p||colorOf(p)!==byColor)continue;
+    if(p.toLowerCase()==='p'){
+      const dir=byColor==='w'?-1:1;
+      if(r+dir===targetR&&(c-1===targetC||c+1===targetC))return true;
+    }else{
+      if(getPseudoMoves(b,r,c,{K:false,Q:false,k:false,q:false},null).some(m=>m.tr===targetR&&m.tc===targetC))return true;
+    }
+  }
+  return false;
+}
+
+function findKing(b,col){
+  const k=col==='w'?'K':'k';
+  for(let r=0;r<8;r++)for(let c=0;c<8;c++)if(at(b,r,c)===k)return{r,c};
+  return null;
+}
+
+function inCheck(b,col){
+  const kp=findKing(b,col);return kp?isSquareAttacked(b,kp.r,kp.c,col==='w'?'b':'w'):false;
+}
+
+function applyMoveOnBoard(b,m){
+  const nb=cloneBoard(b),piece=at(nb,m.fr,m.fc);
+  setAt(nb,m.tr,m.tc,m.promo?(isWhite(piece)?'Q':'q'):piece);
+  setAt(nb,m.fr,m.fc,null);
+  if(m.ep)setAt(nb,m.fr,m.tc,null);
+  if(m.castle==='K'){setAt(nb,7,5,'R');setAt(nb,7,7,null);}
+  if(m.castle==='Q'){setAt(nb,7,3,'R');setAt(nb,7,0,null);}
+  if(m.castle==='k'){setAt(nb,0,5,'r');setAt(nb,0,7,null);}
+  if(m.castle==='q'){setAt(nb,0,3,'r');setAt(nb,0,0,null);}
+  return nb;
+}
+
+function getLegalMovesForSquare(r,c){
+  const p=at(board,r,c);if(!p||colorOf(p)!==turn)return[];
+  const pseudo=getPseudoMoves(board,r,c,castling,enPassant),opp=turn==='w'?'b':'w';
+  return pseudo.filter(m=>{
+    if(m.castle){
+      if(inCheck(board,turn))return false;
+      if(isSquareAttacked(board,m.fr,m.tc===6?5:3,opp))return false;
+    }
+    return!inCheck(applyMoveOnBoard(board,m),turn);
+  });
+}
+
+function getAllLegalMoves(col){
+  const saved=turn;turn=col;let all=[];
+  for(let r=0;r<8;r++)for(let c=0;c<8;c++)if(colorOf(at(board,r,c))===col)all=all.concat(getLegalMovesForSquare(r,c));
+  turn=saved;return all;
+}
+
+function executeMove(m){
+  history.push(makeSnapshot());redoStack=[];
+  const piece=at(board,m.fr,m.fc),captured=at(board,m.tr,m.tc)||m.ep;
+  board=applyMoveOnBoard(board,m);
+  if(piece==='K'){castling.K=false;castling.Q=false;}
+  if(piece==='k'){castling.k=false;castling.q=false;}
+  if(m.fr===7&&m.fc===0)castling.Q=false;if(m.fr===7&&m.fc===7)castling.K=false;
+  if(m.fr===0&&m.fc===0)castling.q=false;if(m.fr===0&&m.fc===7)castling.k=false;
+  enPassant=m.doublePawn?{r:(m.fr+m.tr)/2,c:m.fc}:null;
+  halfMoveClock=(piece.toLowerCase()==='p'||captured)?0:halfMoveClock+1;
+  lastMove=m;if(turn==='b')fullMove++;turn=turn==='w'?'b':'w';selected=null;legalMoves=[];
+  updateUI();
+  if(!gameOver&&gameMode==='ai'&&turn==='b')setTimeout(makeAIMove,250);
+}
+
+function scoreBoard(b){
+  let sc=0;
+  for(let r=0;r<8;r++)for(let c=0;c<8;c++){
+    const p=at(b,r,c);if(p)sc+=(isBlack(p)?1:-1)*PIECE_VAL[p.toLowerCase()];
+  }
+  return sc;
+}
+
+function makeAIMove(){
+  if(gameOver||turn!=='b'||gameMode!=='ai')return;
+  const moves=getAllLegalMoves('b');if(!moves.length)return;
+
+  const scored=moves.map(m=>{
+    const nb=applyMoveOnBoard(board,m);
+    let sc=scoreBoard(nb);
+    const piece=at(board,m.fr,m.fc).toLowerCase();
+    const targetPiece=at(board,m.tr,m.tc);
+
+    // Avoid suiciding higher-value pieces onto squares defended by White
+    if(isSquareAttacked(nb,m.tr,m.tc,'w')){
+      sc-=PIECE_VAL[piece]*0.85;
+    }
+
+    // Calm coffee-shop opening habits (first 8 moves)
+    if(fullMove<=8){
+      if((piece==='n'||piece==='b')&&m.fr===0)sc+=4.5;
+      if(m.castle)sc+=8;
+      if(piece==='q'&&m.fr===0)sc-=6;
+      if(targetPiece&&targetPiece==='P'&&isSquareAttacked(board,m.tr,m.tc,'w'))sc-=5;
+    }else{
+      if(m.castle)sc+=5;
+      if(m.tr>=2&&m.tr<=5&&m.tc>=2&&m.tc<=5)sc+=1.5;
+    }
+
+    // Natural variety so every game feels fresh
+    sc+=(Math.random()*4.2-2.1);
+    return{m,sc};
+  });
+
+  scored.sort((a,b)=>b.sc-a.sc);
+  // 25% of the time pick 2nd or 3rd best move for realistic casual play
+  const poolSize=(scored.length>2&&Math.random()<0.25)?Math.min(3,scored.length):Math.min(2,scored.length);
+  const pick=scored[Math.floor(Math.random()*poolSize)].m;
+  executeMove(pick);
+}
+
+
+function evaluateFortress(){
+  const hasPiece=p=>{for(let r=0;r<8;r++)for(let c=0;c<8;c++)if(at(board,r,c)===p)return true;return false;};
+  const checks=[
+    {id:'chk-d4',done:at(board,4,3)==='P'||at(board,3,4)==='P',possible:at(board,6,3)==='P'||at(board,5,3)==='P',target:{r:4,c:3}},
+    {id:'chk-e3',done:at(board,5,4)==='P',possible:at(board,6,4)==='P',target:{r:5,c:4}},
+    {id:'chk-c3',done:at(board,5,2)==='P'||at(board,4,2)==='P',possible:at(board,6,2)==='P',target:{r:5,c:2}},
+    {id:'chk-f4',done:at(board,4,5)==='P',possible:at(board,6,5)==='P'||at(board,5,5)==='P',target:{r:4,c:5}},
+    {id:'chk-f3',done:at(board,5,5)==='N',possible:hasPiece('N'),target:{r:5,c:5}},
+    {id:'chk-e2',done:at(board,6,4)==='B',possible:hasPiece('B'),target:{r:6,c:4}},
+    {id:'chk-castle',done:(at(board,7,6)==='K'&&at(board,7,5)==='R'),possible:(at(board,7,4)==='K'||at(board,7,5)==='K'||at(board,7,6)==='K')&&hasPiece('R'),target:{r:7,c:6}},
+    {id:'chk-d2',done:at(board,6,3)==='N',possible:hasPiece('N'),target:{r:6,c:3}},
+    {id:'chk-b3',done:at(board,5,1)==='P',possible:at(board,6,1)==='P',target:{r:5,c:1}},
+    {id:'chk-b2',done:at(board,6,1)==='B',possible:hasPiece('B'),target:{r:6,c:1}}
+  ];
+  let completed=0,nextTarget=null;
+  for(const item of checks){
+    const el=document.getElementById(item.id);
+    if(!el)continue;
+    if(item.done)completedSteps[item.id]=true;
+    el.classList.remove('done','current','skipped');
+    if(completedSteps[item.id]){el.classList.add('done');completed++;}
+    else if(!item.possible){el.classList.add('skipped');completed++;}
+    else if(!nextTarget){el.classList.add('current');nextTarget=item.target;}
+  }
+  const badge=document.getElementById('fortressBadge');
+  badge.textContent=completed===10?'WALL & SHELL COMPLETE!':`${completed} / 10 Targets`;
+  badge.style.color=completed===10?'#166534':'#d97706';
+  return{completed,nextTarget};
+}
+
+function checkInsufficientMaterial(){
+  const ps=[];
+  for(let r=0;r<8;r++)for(let c=0;c<8;c++)if(at(board,r,c))ps.push(at(board,r,c).toLowerCase());
+  return ps.length===2||(ps.length===3&&(ps.includes('b')||ps.includes('n')));
+}
+
+function updateUI(){
+  const{completed,nextTarget}=evaluateFortress();
+  renderBoard(nextTarget);
+  document.getElementById('undoBtn').disabled=!history.length;
+  document.getElementById('redoBtn').disabled=!redoStack.length;
+  document.getElementById('stat50').textContent=`${Math.floor(halfMoveClock/2)} / 50`;
+  let wQ=0;for(let r=0;r<8;r++)for(let c=0;c<8;c++)if(at(board,r,c)==='Q')wQ++;
+  document.getElementById('statQueens').textContent=wQ;
+  document.getElementById('statMoves').textContent=fullMove;
+
+  const titleEl=document.getElementById('statusTitle'),subEl=document.getElementById('statusSub'),bannerEl=document.getElementById('statusBanner');
+  if(gameMode==='sandbox'){
+    bannerEl.style.background='#f3e8ff';bannerEl.style.borderColor='#7c3aed';
+    titleEl.textContent='Free Sandbox Mode — Move Anything!';
+    subEl.textContent='Tap any White or Black piece, then tap any square to move it freely without turns or rules.';
+    return;
+  }
+
+  const moves=getAllLegalMoves(turn),checked=inCheck(board,turn);
+  if(!moves.length){
+    gameOver=true;
+    titleEl.textContent=checked?`Checkmate — ${turn==='w'?'Black':'White'} Wins!`:'Stalemate — Instant Rulebook Draw!';
+    subEl.textContent=checked?'Clean finish. Tap "New Game" or "Undo" anytime.':'Zero legal moves while not in check. Classic fine-print tie!';
+    bannerEl.style.background='#fef3c7';bannerEl.style.borderColor='#d97706';return;
+  }
+  if(halfMoveClock>=100){
+    gameOver=true;titleEl.textContent='50-Move Rule Draw Available!';subEl.textContent='50 full turns with zero captures or pawn moves.';return;
+  }
+  if(checkInsufficientMaterial()){
+    gameOver=true;titleEl.textContent='Dead Position — Automatic Draw!';subEl.textContent='All pawns and heavy pieces cleared.';return;
+  }
+  bannerEl.style.background='#dbeafe';bannerEl.style.borderColor='#1e3a8a';
+  if(turn==='w'){
+    const unbackedD4=at(board,4,3)==='P'&&at(board,5,4)!=='P'&&at(board,5,2)!=='P'&&(at(board,3,4)==='p'||at(board,3,2)==='p');
+    if(checked){titleEl.textContent='White is in Check!';subEl.textContent='Early Attack Rule: Pause the checklist for 1 move to step safe or block, then resume.';}
+    else if(unbackedD4){titleEl.textContent='Unbacked Pawn Clash!';subEl.textContent='Pause the checklist for 1 move and capture their pawn with your d4 pawn to win a free pawn!';bannerEl.style.background='#fef3c7';bannerEl.style.borderColor='#d97706';}
+    else if(completed<10){titleEl.textContent=`White's Turn — Lazy Wall Step (${completed}/10)`;subEl.textContent='Tap any White piece, then tap a dot. Gold square = next setup target.';}
+    else{titleEl.textContent='Lazy Pawn Wall Locked — Hunt Piece Trades!';subEl.textContent='Shell complete! Keep your 4-pawn wall glued together and swap pieces evenly (or push c3-c4 if locked).';}
+  }else if(gameMode==='pass'){
+    titleEl.textContent=checked?'Black is in Check!':"Black's Turn (Pass & Play)";
+    subEl.textContent='Mirror the exact same Lazy Pawn Wall on Black’s side (Queen starts on d, King starts on e).';
+  }
+}
+
+function renderBoard(guideTarget=null){
+  const grid=document.getElementById('chessboard');grid.innerHTML='';
+  const files=['a','b','c','d','e','f','g','h'];
+  for(let r=0;r<8;r++)for(let c=0;c<8;c++){
+    const sq=document.createElement('div');
+    sq.className=`square ${(r+c)%2===0?'light':'dark'}`;
+    if(selected&&selected.r===r&&selected.c===c)sq.classList.add('selected');
+    if(lastMove&&((lastMove.fr===r&&lastMove.fc===c)||(lastMove.tr===r&&lastMove.tc===c)))sq.classList.add('last-move');
+    if(showGuide&&guideTarget&&guideTarget.r===r&&guideTarget.c===c&&(turn==='w'||gameMode==='sandbox'))sq.classList.add('guide-target');
+    if(legalMoves.some(m=>m.tr===r&&m.tc===c)){
+      sq.classList.add('legal');
+      if(at(board,r,c))sq.classList.add('has-piece');
+    }
+    if(c===0){const rk=document.createElement('span');rk.className='coord-rank';rk.textContent=8-r;sq.appendChild(rk);}
+    if(r===7){const fl=document.createElement('span');fl.className='coord-file';fl.textContent=files[c];sq.appendChild(fl);}
+    const p=at(board,r,c);
+    if(p){const sp=document.createElement('span');sp.className=isWhite(p)?'piece-white':'piece-black';sp.textContent=UNICODE[p];sq.appendChild(sp);}
+    sq.addEventListener('pointerdown',e=>{e.preventDefault();onSquareClick(r,c);});
+    grid.appendChild(sq);
+  }
+}
+
+function onSquareClick(r,c){
+  if(gameMode==='sandbox'){
+    if(selected){
+      if(selected.r===r&&selected.c===c){selected=null;}
+      else{
+        history.push(makeSnapshot());redoStack=[];
+        setAt(board,r,c,at(board,selected.r,selected.c));
+        setAt(board,selected.r,selected.c,null);
+        lastMove={fr:selected.r,fc:selected.c,tr:r,tc:c};
+        selected=null;
+      }
+    }else if(at(board,r,c)){
+      selected={r,c};
+    }
+    legalMoves=[];updateUI();return;
+  }
+  if(gameOver||(gameMode==='ai'&&turn==='b'))return;
+  const chosen=legalMoves.find(m=>m.tr===r&&m.tc===c);
+  if(chosen){executeMove(chosen);return;}
+  const p=at(board,r,c);
+  if(p&&colorOf(p)===turn){selected={r,c};legalMoves=getLegalMovesForSquare(r,c);}
+  else{selected=null;legalMoves=[];}
+  renderBoard(evaluateFortress().nextTarget);
+}
+
+resetGame();
+</script>
+</body>
+</html>
