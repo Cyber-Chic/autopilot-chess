@@ -514,24 +514,22 @@ function makeAIMove(){
 
 function evaluateFortress(){
   const steps=[
-    {id:1,label:'Step 1: d-Pawn to d4',to:{r:4,c:3},piece:'P',from:{r:6,c:3},path:[{r:5,c:3},{r:4,c:3}]},
-    {id:2,label:'Step 2: e-Pawn to e3',to:{r:5,c:4},piece:'P',from:{r:6,c:4},path:[{r:5,c:4}]},
-    {id:3,label:'Step 3: c-Pawn to c3',to:{r:5,c:2},piece:'P',from:{r:6,c:2},path:[{r:5,c:2}]},
-    {id:4,label:'Step 4: f-Pawn to f4',to:{r:4,c:5},piece:'P',from:{r:6,c:5},path:[{r:5,c:5},{r:4,c:5}]},
-    {id:5,label:'Step 5: Right Knight to f3',to:{r:5,c:5},piece:'N',from:{r:7,c:6},path:[{r:5,c:5}]},
-    {id:6,label:'Step 6: Left Knight to d2',to:{r:6,c:3},piece:'N',from:{r:7,c:1},path:[{r:6,c:3}]},
-    {id:7,label:'Step 7: Castle King Safe',castle:true},
-    {id:8,label:'Step 8: Right Bishop to d3',to:{r:5,c:3},piece:'B',from:{r:7,c:5},path:[{r:6,c:4},{r:5,c:3}]},
-    {id:9,label:'Step 9: Queen to e2',to:{r:6,c:4},piece:'Q',from:{r:7,c:3},path:[{r:6,c:4}]},
-    {id:10,label:'Step 10: Left Bishop to d2',to:{r:6,c:3},piece:'B',from:{r:7,c:2},path:[{r:6,c:3}]}
+    {id:'chk-d4',to:{r:4,c:3},piece:'P',from:{r:6,c:3},path:[{r:5,c:3},{r:4,c:3}]},
+    {id:'chk-e3',to:{r:5,c:4},piece:'P',from:{r:6,c:4},path:[{r:5,c:4}]},
+    {id:'chk-c3',to:{r:5,c:2},piece:'P',from:{r:6,c:2},path:[{r:5,c:2}]},
+    {id:'chk-f4',to:{r:4,c:5},piece:'P',from:{r:6,c:5},path:[{r:5,c:5},{r:4,c:5}]},
+    {id:'chk-f3',to:{r:5,c:5},piece:'N',from:{r:7,c:6},path:[{r:5,c:5}]},
+    {id:'chk-e2',to:{r:6,c:4},piece:'B',from:{r:7,c:5},path:[{r:6,c:4}]},
+    {id:'chk-castle',castle:true},
+    {id:'chk-d2',to:{r:6,c:3},piece:'N',from:{r:7,c:1},path:[{r:6,c:3}]},
+    {id:'chk-b3',to:{r:5,c:1},piece:'P',from:{r:6,c:1},path:[{r:5,c:1}]},
+    {id:'chk-b2',to:{r:6,c:1},piece:'B',from:{r:7,c:2},path:[{r:6,c:1}]}
   ];
 
   let nextTarget=null;
   let completed=0;
-  const listEl=document.getElementById('checklist')||document.getElementById('stepList')||document.querySelector('.checklist');
-  const existingItems=listEl?Array.from(listEl.querySelectorAll('li')):[];
 
-  const results=steps.map((s,idx)=>{
+  const results=steps.map(s=>{
     let done=false,skipped=false;
     if(s.castle){
       const kingMoved=at(board,7,4)!=='K';
@@ -553,15 +551,20 @@ function evaluateFortress(){
     }
 
     if(done)completed++;
-    if(existingItems[idx]){
-      existingItems[idx].classList.toggle('done',done);
-      existingItems[idx].classList.toggle('skipped',skipped);
+    const li=document.getElementById(s.id);
+    if(li){
+      li.classList.toggle('done',done);
+      li.classList.toggle('skipped',skipped);
     }
     return{...s,done,skipped};
   });
 
+  const badge=document.getElementById('fortressBadge');
+  if(badge)badge.textContent=`${completed} / 10 Targets`;
+
   return{results,nextTarget,completed};
 }
+
 
 
 
