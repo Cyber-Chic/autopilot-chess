@@ -518,34 +518,56 @@ function makeAIMove(){
 
 
 function evaluateFortress(){
-  const hasPiece=p=>{for(let r=0;r<8;r++)for(let c=0;c<8;c++)if(at(board,r,c)===p)return true;return false;};
-  const checks=[
-    {id:'chk-d4',done:at(board,4,3)==='P'||at(board,3,4)==='P',possible:at(board,6,3)==='P'||at(board,5,3)==='P',target:{r:4,c:3}},
-    {id:'chk-e3',done:at(board,5,4)==='P',possible:at(board,6,4)==='P',target:{r:5,c:4}},
-    {id:'chk-c3',done:at(board,5,2)==='P'||at(board,4,2)==='P',possible:at(board,6,2)==='P',target:{r:5,c:2}},
-    {id:'chk-f4',done:at(board,4,5)==='P',possible:at(board,6,5)==='P'||at(board,5,5)==='P',target:{r:4,c:5}},
-    {id:'chk-f3',done:at(board,5,5)==='N',possible:hasPiece('N'),target:{r:5,c:5}},
-    {id:'chk-e2',done:at(board,6,4)==='B',possible:hasPiece('B'),target:{r:6,c:4}},
-    {id:'chk-castle',done:(at(board,7,6)==='K'&&at(board,7,5)==='R'),possible:(at(board,7,4)==='K'||at(board,7,5)==='K'||at(board,7,6)==='K')&&hasPiece('R'),target:{r:7,c:6}},
-    {id:'chk-d2',done:at(board,6,3)==='N',possible:hasPiece('N'),target:{r:6,c:3}},
-    {id:'chk-b3',done:at(board,5,1)==='P',possible:at(board,6,1)==='P',target:{r:5,c:1}},
-    {id:'chk-b2',done:at(board,6,1)==='B',possible:hasPiece('B'),target:{r:6,c:1}}
+  const steps=[
+    {id:1,label:'Step 1: d-Pawn to d4',to:[4,3],piece:'P',from:[6,3]},
+    {id:2,label:'Step 2: e-Pawn to e3',to:[5,4],piece:'P',from:[6,4]},
+    {id:3,label:'Step 3: c-Pawn to c3',to:[5,2],piece:'P',from:[6,2]},
+    {id:4,label:'Step 4: f-Pawn to f4',to:[4,5],piece:'P',from:[6,5]},
+    {id:5,label:'Step 5: Knights & Castle',castle:true},
+    {id:6,label:'Step 6: Bishop to d3',to:[5,3],piece:'B',from:[7,5]}
   ];
-  let completed=0,nextTarget=null;
-  for(const item of checks){
-    const el=document.getElementById(item.id);
-    if(!el)continue;
-    if(item.done)completedSteps[item.id]=true;
-    el.classList.remove('done','current','skipped');
-    if(completedSteps[item.id]){el.classList.add('done');completed++;}
-    else if(!item.possible){el.classList.add('skipped');completed++;}
-    else if(!nextTarget){el.classList.add('current');nextTarget=item.target;}
-  }
-  const badge=document.getElementById('fortressBadge');
-  badge.textContent=completed===10?'WALL & SHELL COMPLETE!':`${completed} / 10 Targets`;
-  badge.style.color=completed===10?'#166534':'#d97706';
-  return{completed,nextTarget};
+
+  const allWhiteMoves=getAllLegalMoves('w');
+  let nextTarget=null;
+  let completed=0;
+
+  const results=steps.map(s=>{
+    if(s.castle){
+      const kingMoved=at(board,7,4)!=='K';
+      const castled=at(board,7,6)==='K'||at(board,7,2)==='K';
+      const done=castled;
+      const skipped=!castled&&kingMoved;
+      if(done)completed++;
+      if(!done&&!skipped&&!nextTarget){
+        // Highlight g1 if kingside castle is currently legal, otherwise Knight development squares (f3 or d2)
+        const canCastle=allWhiteMoves.find(m=>m.castle&&m.tc===6);
+        if(canCastle)nextTarget=[7,6];
+        else if(at(board,7,6)==='N'&&allWhiteMoves.some(m=>m.fr===7&&m.fc===6&&m.tr===5&&m.tc===5))nextTarget=[5,5];
+        else if(at(board,7,1)==='N'&&allWhiteMoves.some(m=>m.fr===7&&m.fc===1&&m.tr===6&&m.tc===3))nextTarget=[6,3];
+      }
+      return{...s,done,skipped};
+    }
+
+    const [tr,tc]=s.to;
+    const [fr,fc]=s.from;
+    const done=at(board,tr,tc)===s.piece;
+    // Check if the piece is still on its starting square AND has a legal move to the target square
+    const pieceAtHome=at(board,fr,fc)===s.piece;
+    const canMoveNow=allWhiteMoves.some(m=>m.fr===fr&&m.fc===fc&&m.tr===tr&&m.tc===tc);
+    // Skip if piece already left home without reaching target, or if target is occupied by a friendly/enemy blocker
+    const blocked=at(board,tr,tc)!==null&&!done;
+    const skipped=!done&&(!pieceAtHome||blocked);
+
+    if(done)completed++;
+    if(!done&&!skipped&&canMoveNow&&!nextTarget){
+      nextTarget=s.to;
+    }
+    return{...s,done,skipped};
+  });
+
+  return{results,nextTarget,completed};
 }
+
 
 function checkInsufficientMaterial(){
   const ps=[];
