@@ -482,17 +482,13 @@ function makeAIMove(){
     const piece=at(board,m.fr,m.fc).toLowerCase();
     const targetPiece=at(board,m.tr,m.tc);
 
-    // Avoid suiciding higher-value pieces onto squares defended by White
     if(isSquareAttacked(nb,m.tr,m.tc,'w')){
       sc-=PIECE_VAL[piece]*0.85;
     }
 
-    // Calm, varied coffee-shop opening habits (first 8 moves)
     if(fullMove<=8){
-      // Encourage developing Knights/Bishops OR sensible center pawns (d5, e6, c6, e5)
       if((piece==='n'||piece==='b')&&m.fr===0)sc+=4.2;
       if(piece==='p'&&m.fr===1&&(m.tc>=2&&m.tc<=5)&&(m.tr===2||m.tr===3))sc+=4.4;
-      // Stop Knights/Bishops from retreating back to their starting row unless capturing
       if((piece==='n'||piece==='b')&&m.tr===0&&!targetPiece)sc-=8;
       if(m.castle)sc+=8;
       if(piece==='q'&&m.fr===0)sc-=6;
@@ -503,17 +499,16 @@ function makeAIMove(){
       if(m.tr>=2&&m.tr<=5&&m.tc>=2&&m.tc<=5)sc+=1.5;
     }
 
-    // Natural variety so every game feels fresh
     sc+=(Math.random()*5.0-2.5);
     return{m,sc};
   });
 
   scored.sort((a,b)=>b.sc-a.sc);
-  // Pick among top 4 moves in the first 4 turns for varied openings, then top 2-3 after
   const poolSize=fullMove<=4?Math.min(4,scored.length):((scored.length>2&&Math.random()<0.25)?Math.min(3,scored.length):Math.min(2,scored.length));
   const pick=scored[Math.floor(Math.random()*poolSize)].m;
   executeMove(pick);
 }
+
 
 
 
