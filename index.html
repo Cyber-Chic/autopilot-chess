@@ -514,43 +514,52 @@ function makeAIMove(){
 
 function evaluateFortress(){
   const steps=[
-    {id:1,label:'Step 1: d-Pawn to d4',to:[4,3],piece:'P',from:[6,3],path:[[5,3],[4,3]]},
-    {id:2,label:'Step 2: e-Pawn to e3',to:[5,4],piece:'P',from:[6,4],path:[[5,4]]},
-    {id:3,label:'Step 3: c-Pawn to c3',to:[5,2],piece:'P',from:[6,2],path:[[5,2]]},
-    {id:4,label:'Step 4: f-Pawn to f4',to:[4,5],piece:'P',from:[6,5],path:[[5,5],[4,5]]},
-    {id:5,label:'Step 5: Knights & Castle',castle:true},
-    {id:6,label:'Step 6: Bishop to d3',to:[5,3],piece:'B',from:[7,5],path:[[6,4],[5,3]]}
+    {id:1,label:'Step 1: d-Pawn to d4',to:{r:4,c:3},piece:'P',from:{r:6,c:3},path:[{r:5,c:3},{r:4,c:3}]},
+    {id:2,label:'Step 2: e-Pawn to e3',to:{r:5,c:4},piece:'P',from:{r:6,c:4},path:[{r:5,c:4}]},
+    {id:3,label:'Step 3: c-Pawn to c3',to:{r:5,c:2},piece:'P',from:{r:6,c:2},path:[{r:5,c:2}]},
+    {id:4,label:'Step 4: f-Pawn to f4',to:{r:4,c:5},piece:'P',from:{r:6,c:5},path:[{r:5,c:5},{r:4,c:5}]},
+    {id:5,label:'Step 5: Right Knight to f3',to:{r:5,c:5},piece:'N',from:{r:7,c:6},path:[{r:5,c:5}]},
+    {id:6,label:'Step 6: Left Knight to d2',to:{r:6,c:3},piece:'N',from:{r:7,c:1},path:[{r:6,c:3}]},
+    {id:7,label:'Step 7: Castle King Safe',castle:true},
+    {id:8,label:'Step 8: Right Bishop to d3',to:{r:5,c:3},piece:'B',from:{r:7,c:5},path:[{r:6,c:4},{r:5,c:3}]},
+    {id:9,label:'Step 9: Queen to e2',to:{r:6,c:4},piece:'Q',from:{r:7,c:3},path:[{r:6,c:4}]},
+    {id:10,label:'Step 10: Left Bishop to d2',to:{r:6,c:3},piece:'B',from:{r:7,c:2},path:[{r:6,c:3}]}
   ];
 
   let nextTarget=null;
   let completed=0;
+  const listEl=document.getElementById('stepList');
+  if(listEl)listEl.innerHTML='';
 
   const results=steps.map(s=>{
+    let done=false,skipped=false;
     if(s.castle){
       const kingMoved=at(board,7,4)!=='K';
       const castled=at(board,7,6)==='K'||at(board,7,2)==='K';
-      const done=castled;
-      const skipped=!castled&&kingMoved;
-      if(done)completed++;
-      if(!done&&!skipped&&!nextTarget){
-        const kSideClear=!at(board,7,5)&&!at(board,7,6)&&at(board,7,7)==='R';
-        if(kSideClear)nextTarget=[7,6];
-        else if(at(board,7,6)==='N'&&!at(board,5,5))nextTarget=[5,5];
-        else if(at(board,7,1)==='N'&&!at(board,6,3))nextTarget=[6,3];
+      done=castled;
+      skipped=!castled&&kingMoved;
+      const kSideClear=!at(board,7,5)&&!at(board,7,6)&&at(board,7,7)==='R';
+      if(!done&&!skipped&&kSideClear&&!nextTarget){
+        nextTarget={r:7,c:6};
       }
-      return{...s,done,skipped};
+    }else{
+      done=at(board,s.to.r,s.to.c)===s.piece;
+      // For Bishop to d3, only count as done if it came from f1 (not early illegal/misplaced)
+      const pieceAtHome=at(board,s.from.r,s.from.c)===s.piece;
+      const pathClear=s.path.every(p=>!at(board,p.r,p.c));
+      skipped=!done&&(!pieceAtHome||!pathClear);
+      if(!done&&!skipped&&!nextTarget){
+        nextTarget=s.to;
+      }
     }
 
-    const [tr,tc]=s.to;
-    const [fr,fc]=s.from;
-    const done=at(board,tr,tc)===s.piece;
-    const pieceAtHome=at(board,fr,fc)===s.piece;
-    const pathClear=s.path.every(([pr,pc])=>!at(board,pr,pc));
-    const skipped=!done&&(!pieceAtHome||!pathClear);
-
     if(done)completed++;
-    if(!done&&!skipped&&!nextTarget){
-      nextTarget=s.to;
+    if(listEl){
+      const li=document.createElement('li');
+      li.textContent=s.label;
+      if(done)li.className='done';
+      else if(skipped)li.className='skipped';
+      listEl.appendChild(li);
     }
     return{...s,done,skipped};
   });
