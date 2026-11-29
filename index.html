@@ -304,6 +304,7 @@ function resetGame(){
   board=cloneBoard(INITIAL_BOARD);turn='w';selected=null;legalMoves=[];castling={K:true,Q:true,k:true,q:true};enPassant=null;halfMoveClock=0;fullMove=1;lastMove=null;history=[];redoStack=[];gameOver=false;completedSteps={};updateUI();
 }
 
+
 function cycleMode(){
   const modes=['ai','pass','sandbox'];
   gameMode=modes[(modes.indexOf(gameMode)+1)%modes.length];
