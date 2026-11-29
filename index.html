@@ -301,8 +301,11 @@ function restoreSnapshot(s){
 }
 
 function resetGame(){
-  board=cloneBoard(INITIAL_BOARD);turn='w';selected=null;legalMoves=[];castling={K:true,Q:true,k:true,q:true};enPassant=null;halfMoveClock=0;fullMove=1;lastMove=null;history=[];redoStack=[];gameOver=false;completedSteps={};updateUI();
+  board=cloneBoard(INITIAL_BOARD);turn='w';selected=null;legalMoves=[];castling={K:true,Q:true,k:true,q:true};enPassant=null;halfMoveClock=0;fullMove=1;lastMove=null;history=[];redoStack=[];gameOver=false;completedSteps={};
+  document.querySelectorAll('#fortressChecklist li').forEach(li=>{li.classList.remove('done','skipped');});
+  updateUI();
 }
+
 
 
 function cycleMode(){
