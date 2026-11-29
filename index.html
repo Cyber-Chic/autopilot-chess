@@ -487,28 +487,34 @@ function makeAIMove(){
       sc-=PIECE_VAL[piece]*0.85;
     }
 
-    // Calm coffee-shop opening habits (first 8 moves)
+    // Calm, varied coffee-shop opening habits (first 8 moves)
     if(fullMove<=8){
-      if((piece==='n'||piece==='b')&&m.fr===0)sc+=4.5;
+      // Encourage developing Knights/Bishops OR sensible center pawns (d5, e6, c6, e5)
+      if((piece==='n'||piece==='b')&&m.fr===0)sc+=4.2;
+      if(piece==='p'&&m.fr===1&&(m.tc>=2&&m.tc<=5)&&(m.tr===2||m.tr===3))sc+=4.4;
+      // Stop Knights/Bishops from retreating back to their starting row unless capturing
+      if((piece==='n'||piece==='b')&&m.tr===0&&!targetPiece)sc-=8;
       if(m.castle)sc+=8;
       if(piece==='q'&&m.fr===0)sc-=6;
       if(targetPiece&&targetPiece==='P'&&isSquareAttacked(board,m.tr,m.tc,'w'))sc-=5;
     }else{
+      if((piece==='n'||piece==='b')&&m.tr===0&&!targetPiece)sc-=5;
       if(m.castle)sc+=5;
       if(m.tr>=2&&m.tr<=5&&m.tc>=2&&m.tc<=5)sc+=1.5;
     }
 
     // Natural variety so every game feels fresh
-    sc+=(Math.random()*4.2-2.1);
+    sc+=(Math.random()*5.0-2.5);
     return{m,sc};
   });
 
   scored.sort((a,b)=>b.sc-a.sc);
-  // 25% of the time pick 2nd or 3rd best move for realistic casual play
-  const poolSize=(scored.length>2&&Math.random()<0.25)?Math.min(3,scored.length):Math.min(2,scored.length);
+  // Pick among top 4 moves in the first 4 turns for varied openings, then top 2-3 after
+  const poolSize=fullMove<=4?Math.min(4,scored.length):((scored.length>2&&Math.random()<0.25)?Math.min(3,scored.length):Math.min(2,scored.length));
   const pick=scored[Math.floor(Math.random()*poolSize)].m;
   executeMove(pick);
 }
+
 
 
 function evaluateFortress(){
