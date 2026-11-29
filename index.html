@@ -514,15 +514,14 @@ function makeAIMove(){
 
 function evaluateFortress(){
   const steps=[
-    {id:1,label:'Step 1: d-Pawn to d4',to:[4,3],piece:'P',from:[6,3]},
-    {id:2,label:'Step 2: e-Pawn to e3',to:[5,4],piece:'P',from:[6,4]},
-    {id:3,label:'Step 3: c-Pawn to c3',to:[5,2],piece:'P',from:[6,2]},
-    {id:4,label:'Step 4: f-Pawn to f4',to:[4,5],piece:'P',from:[6,5]},
+    {id:1,label:'Step 1: d-Pawn to d4',to:[4,3],piece:'P',from:[6,3],path:[[5,3],[4,3]]},
+    {id:2,label:'Step 2: e-Pawn to e3',to:[5,4],piece:'P',from:[6,4],path:[[5,4]]},
+    {id:3,label:'Step 3: c-Pawn to c3',to:[5,2],piece:'P',from:[6,2],path:[[5,2]]},
+    {id:4,label:'Step 4: f-Pawn to f4',to:[4,5],piece:'P',from:[6,5],path:[[5,5],[4,5]]},
     {id:5,label:'Step 5: Knights & Castle',castle:true},
-    {id:6,label:'Step 6: Bishop to d3',to:[5,3],piece:'B',from:[7,5]}
+    {id:6,label:'Step 6: Bishop to d3',to:[5,3],piece:'B',from:[7,5],path:[[6,4],[5,3]]}
   ];
 
-  const allWhiteMoves=getAllLegalMoves('w');
   let nextTarget=null;
   let completed=0;
 
@@ -534,11 +533,10 @@ function evaluateFortress(){
       const skipped=!castled&&kingMoved;
       if(done)completed++;
       if(!done&&!skipped&&!nextTarget){
-        // Highlight g1 if kingside castle is currently legal, otherwise Knight development squares (f3 or d2)
-        const canCastle=allWhiteMoves.find(m=>m.castle&&m.tc===6);
-        if(canCastle)nextTarget=[7,6];
-        else if(at(board,7,6)==='N'&&allWhiteMoves.some(m=>m.fr===7&&m.fc===6&&m.tr===5&&m.tc===5))nextTarget=[5,5];
-        else if(at(board,7,1)==='N'&&allWhiteMoves.some(m=>m.fr===7&&m.fc===1&&m.tr===6&&m.tc===3))nextTarget=[6,3];
+        const kSideClear=!at(board,7,5)&&!at(board,7,6)&&at(board,7,7)==='R';
+        if(kSideClear)nextTarget=[7,6];
+        else if(at(board,7,6)==='N'&&!at(board,5,5))nextTarget=[5,5];
+        else if(at(board,7,1)==='N'&&!at(board,6,3))nextTarget=[6,3];
       }
       return{...s,done,skipped};
     }
@@ -546,15 +544,12 @@ function evaluateFortress(){
     const [tr,tc]=s.to;
     const [fr,fc]=s.from;
     const done=at(board,tr,tc)===s.piece;
-    // Check if the piece is still on its starting square AND has a legal move to the target square
     const pieceAtHome=at(board,fr,fc)===s.piece;
-    const canMoveNow=allWhiteMoves.some(m=>m.fr===fr&&m.fc===fc&&m.tr===tr&&m.tc===tc);
-    // Skip if piece already left home without reaching target, or if target is occupied by a friendly/enemy blocker
-    const blocked=at(board,tr,tc)!==null&&!done;
-    const skipped=!done&&(!pieceAtHome||blocked);
+    const pathClear=s.path.every(([pr,pc])=>!at(board,pr,pc));
+    const skipped=!done&&(!pieceAtHome||!pathClear);
 
     if(done)completed++;
-    if(!done&&!skipped&&canMoveNow&&!nextTarget){
+    if(!done&&!skipped&&!nextTarget){
       nextTarget=s.to;
     }
     return{...s,done,skipped};
@@ -562,6 +557,7 @@ function evaluateFortress(){
 
   return{results,nextTarget,completed};
 }
+
 
 
 function checkInsufficientMaterial(){
