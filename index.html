@@ -528,10 +528,10 @@ function evaluateFortress(){
 
   let nextTarget=null;
   let completed=0;
-  const listEl=document.getElementById('stepList');
-  if(listEl)listEl.innerHTML='';
+  const listEl=document.getElementById('checklist')||document.getElementById('stepList')||document.querySelector('.checklist');
+  const existingItems=listEl?Array.from(listEl.querySelectorAll('li')):[];
 
-  const results=steps.map(s=>{
+  const results=steps.map((s,idx)=>{
     let done=false,skipped=false;
     if(s.castle){
       const kingMoved=at(board,7,4)!=='K';
@@ -544,7 +544,6 @@ function evaluateFortress(){
       }
     }else{
       done=at(board,s.to.r,s.to.c)===s.piece;
-      // For Bishop to d3, only count as done if it came from f1 (not early illegal/misplaced)
       const pieceAtHome=at(board,s.from.r,s.from.c)===s.piece;
       const pathClear=s.path.every(p=>!at(board,p.r,p.c));
       skipped=!done&&(!pieceAtHome||!pathClear);
@@ -554,18 +553,16 @@ function evaluateFortress(){
     }
 
     if(done)completed++;
-    if(listEl){
-      const li=document.createElement('li');
-      li.textContent=s.label;
-      if(done)li.className='done';
-      else if(skipped)li.className='skipped';
-      listEl.appendChild(li);
+    if(existingItems[idx]){
+      existingItems[idx].classList.toggle('done',done);
+      existingItems[idx].classList.toggle('skipped',skipped);
     }
     return{...s,done,skipped};
   });
 
   return{results,nextTarget,completed};
 }
+
 
 
 
