@@ -573,8 +573,8 @@ function evaluateFortress(){
     if(done)completed++;
     const li=document.getElementById(s.id);
     if(li){
+      li.classList.remove('skipped');
       li.classList.toggle('done',done);
-      li.classList.toggle('skipped',skipped);
     }
     return{...s,done,skipped};
   });
@@ -584,6 +584,7 @@ function evaluateFortress(){
 
   return{results,nextTarget,completed};
 }
+
 
 
 
