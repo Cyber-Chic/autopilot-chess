@@ -482,8 +482,17 @@ function makeAIMove(){
     const piece=at(board,m.fr,m.fc).toLowerCase();
     const targetPiece=at(board,m.tr,m.tc);
 
+    // Punish moving onto a square defended by White unless the trade is clearly profitable
     if(isSquareAttacked(nb,m.tr,m.tc,'w')){
-      sc-=PIECE_VAL[piece]*0.85;
+      sc-=PIECE_VAL[piece]*0.95;
+    }
+
+    // Bonus for capturing an undefended piece or winning material cleanly
+    if(targetPiece){
+      const gain=PIECE_VAL[targetPiece.toLowerCase()];
+      const defended=isSquareAttacked(nb,m.tr,m.tc,'w');
+      if(!defended)sc+=gain*0.4;
+      else if(gain>PIECE_VAL[piece])sc+=(gain-PIECE_VAL[piece])*0.5;
     }
 
     if(fullMove<=8){
@@ -499,15 +508,19 @@ function makeAIMove(){
       if(m.tr>=2&&m.tr<=5&&m.tc>=2&&m.tc<=5)sc+=1.5;
     }
 
-    sc+=(Math.random()*5.0-2.5);
+    // Small human-like jitter so quiet positions stay varied without ignoring free captures
+    sc+=(Math.random()*2.4-1.2);
     return{m,sc};
   });
 
   scored.sort((a,b)=>b.sc-a.sc);
-  const poolSize=fullMove<=4?Math.min(4,scored.length):((scored.length>2&&Math.random()<0.25)?Math.min(3,scored.length):Math.min(2,scored.length));
+  // If the top move wins significant material (>15 pts ahead of #2), always take it; otherwise pick from top 2-3
+  const bigAdvantage=scored.length>1&&(scored[0].sc-scored[1].sc)>15;
+  const poolSize=bigAdvantage?1:(fullMove<=4?Math.min(3,scored.length):Math.min(2,scored.length));
   const pick=scored[Math.floor(Math.random()*poolSize)].m;
   executeMove(pick);
 }
+
 
 
 
