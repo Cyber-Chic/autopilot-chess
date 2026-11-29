@@ -543,18 +543,21 @@ function evaluateFortress(){
   let completed=0;
 
   const results=steps.map(s=>{
-    let done=false,skipped=false;
+    let done=!!completedSteps[s.id],skipped=false;
     if(s.castle){
       const kingMoved=at(board,7,4)!=='K';
       const castled=at(board,7,6)==='K'||at(board,7,2)==='K';
-      done=castled;
-      skipped=!castled&&kingMoved;
+      if(castled){done=true;completedSteps[s.id]=true;}
+      skipped=!done&&kingMoved;
       const kSideClear=!at(board,7,5)&&!at(board,7,6)&&at(board,7,7)==='R';
       if(!done&&!skipped&&kSideClear&&!nextTarget){
         nextTarget={r:7,c:6};
       }
     }else{
-      done=at(board,s.to.r,s.to.c)===s.piece;
+      if(at(board,s.to.r,s.to.c)===s.piece){
+        done=true;
+        completedSteps[s.id]=true;
+      }
       const pieceAtHome=at(board,s.from.r,s.from.c)===s.piece;
       const pathClear=s.path.every(p=>!at(board,p.r,p.c));
       skipped=!done&&(!pieceAtHome||!pathClear);
