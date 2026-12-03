@@ -482,42 +482,52 @@ function makeAIMove(){
   if(gameOver||turn!=='b'||gameMode!=='ai')return;
   const moves=getAllLegalMoves('b');if(!moves.length)return;
 
+  const pUnit=PIECE_VAL['p']||1; // Scales automatically whether your pawn is 1 or 100!
+
   const scored=moves.map(m=>{
     const nb=applyMoveOnBoard(board,m);
     let sc=scoreBoard(nb);
     const piece=at(board,m.fr,m.fc).toLowerCase();
     const targetPiece=at(board,m.tr,m.tc);
+    const defended=isSquareAttacked(nb,m.tr,m.tc,'w');
 
-    // Punish moving onto a square defended by White unless the trade is clearly profitable
-    if(isSquareAttacked(nb,m.tr,m.tc,'w')){
-      sc-=PIECE_VAL[piece]*0.95;
-    }
-
-    // Bonus for capturing an undefended piece or winning material cleanly
+    // Encourage captures & fair trades, while discouraging losing a high-value piece to a pawn
     if(targetPiece){
       const gain=PIECE_VAL[targetPiece.toLowerCase()];
-      const defended=isSquareAttacked(nb,m.tr,m.tc,'w');
-      if(!defended)sc+=gain*0.4;
-      else if(gain>PIECE_VAL[piece])sc+=(gain-PIECE_VAL[piece])*0.5;
+      const myVal=PIECE_VAL[piece];
+      if(!defended){
+        sc+=gain*0.65; // Always grab truly free pieces!
+      }else if(gain>=myVal){
+        sc+=gain*0.35; // Willingly make equal or winning trades!
+      }else{
+        sc-=(myVal-gain)*0.85; // Avoid bad trades (e.g., Queen takes defended Pawn)
+      }
+    }else if(defended){
+      // Moving onto an attacked empty square without capturing anything
+      sc-=PIECE_VAL[piece]*0.75;
     }
 
     if(fullMove<=8){
-      if((piece==='n'||piece==='b')&&m.fr===0)sc+=4.2;
-      if(piece==='p'&&m.fr===1&&(m.tc>=2&&m.tc<=5)&&(m.tr===2||m.tr===3))sc+=4.4;
-      if((piece==='n'||piece==='b')&&m.tr===0&&!targetPiece)sc-=8;
-      if(m.castle)sc+=8;
-      if(piece==='q'&&m.fr===0)sc-=6;
-      if(targetPiece&&targetPiece==='P'&&isSquareAttacked(board,m.tr,m.tc,'w'))sc-=5;
+      if((piece==='n'||piece==='b')&&m.fr===0)sc+=pUnit*0.42;
+      if(piece==='p'&&m.fr===1&&(m.tc>=2&&m.tc<=5)&&(m.tr===2||m.tr===3))sc+=pUnit*0.44;
+      if((piece==='n'||piece==='b')&&m.tr===0&&!targetPiece)sc-=pUnit*0.8;
+      if(m.castle)sc+=pUnit*0.8;
+      if(piece==='q'&&m.fr===0)sc-=pUnit*0.6;
     }else{
-      if((piece==='n'||piece==='b')&&m.tr===0&&!targetPiece)sc-=5;
-      if(m.castle)sc+=5;
-      if(m.tr>=2&&m.tr<=5&&m.tc>=2&&m.tc<=5)sc+=1.5;
+      if((piece==='n'||piece==='b')&&m.tr===0&&!targetPiece)sc-=pUnit*0.5;
+      if(m.castle)sc+=pUnit*0.5;
+      if(m.tr>=2&&m.tr<=5&&m.tc>=2&&m.tc<=5)sc+=pUnit*0.15;
     }
 
-    // Small human-like jitter so quiet positions stay varied without ignoring free captures
-    sc+=(Math.random()*2.4-1.2);
+    // Gentle human-like variety (~35% of a pawn) so it varies openings without ignoring free captures
+    sc+=(Math.random()*0.7-0.35)*pUnit;
     return{m,sc};
   });
+
+  scored.sort((a,b)=>b.sc-a.sc);
+  const chosen=scored[0].m;
+  // ... keep your existing move-execution code below this line!
+
 
   scored.sort((a,b)=>b.sc-a.sc);
   // If the top move wins significant material (>15 pts ahead of #2), always take it; otherwise pick from top 2-3
